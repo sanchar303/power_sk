@@ -1,0 +1,19 @@
+{
+  "name": "power-sk-host",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Power SK direct WebRTC host agent for Windows",
+  "main": "power_sk_agent.js",
+  "scripts": {
+    "start": "node power_sk_agent.js"
+  },
+  "dependencies": {
+    "peerjs-on-node": "1.0.2",
+    "wrtc": "npm:@roamhq/wrtc@0.10.0"
+  },
+  "overrides": {
+    "peerjs-on-node": {
+      "wrtc": "npm:@roamhq/wrtc@0.10.0"
+    }
+  }
+}

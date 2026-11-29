@@ -3,465 +3,704 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b1020">
-  <meta name="description" content="Power SK — Sanchar Koirala's private remote access launchpad.">
+  <meta name="theme-color" content="#080e19">
+  <meta name="description" content="Power SK — private direct peer-to-peer control panel made by Sanchar Koirala.">
   <title>Power SK</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="favicon.png">
+  <script src="https://unpkg.com/peerjs@1.3.2/dist/peerjs.min.js"></script>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #080d18;
-      --panel: rgba(17, 26, 45, .78);
-      --panel-strong: rgba(22, 34, 57, .92);
-      --line: rgba(167, 190, 224, .13);
-      --text: #edf4ff;
-      --muted: #9aaac3;
-      --cyan: #69e2ef;
-      --blue: #77a9ff;
-      --gold: #e9c77e;
-      --shadow: 0 24px 70px rgba(0, 0, 0, .38);
+      --bg: #080e19;
+      --surface: rgba(17, 27, 44, .82);
+      --surface-2: rgba(23, 36, 57, .9);
+      --surface-3: #111d2e;
+      --line: rgba(164, 190, 225, .13);
+      --line-strong: rgba(164, 190, 225, .22);
+      --text: #eef5ff;
+      --muted: #8fa2bd;
+      --cyan: #71e3e7;
+      --blue: #83aaff;
+      --green: #77dfb0;
+      --red: #ff8f9c;
+      --gold: #e8c98b;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .34);
+      --radius: 20px;
     }
-
     * { box-sizing: border-box; }
-
-    html { min-height: 100%; scroll-behavior: smooth; }
-
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body {
-      margin: 0;
       min-height: 100vh;
-      color: var(--text);
       background:
-        radial-gradient(ellipse at 14% 8%, rgba(43, 114, 157, .22), transparent 34rem),
-        radial-gradient(ellipse at 88% 20%, rgba(77, 91, 174, .19), transparent 31rem),
-        radial-gradient(ellipse at 50% 100%, rgba(28, 124, 135, .10), transparent 42rem),
+        radial-gradient(ellipse at 12% -6%, rgba(54, 143, 165, .18), transparent 34rem),
+        radial-gradient(ellipse at 94% 6%, rgba(80, 105, 174, .15), transparent 34rem),
+        radial-gradient(ellipse at 50% 110%, rgba(46, 125, 131, .10), transparent 40rem),
         var(--bg);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      display: flex;
-      flex-direction: column;
     }
-
-    a { color: inherit; }
-
-    .shell {
-      width: min(1120px, calc(100% - 40px));
-      margin: 0 auto;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 18px;
-      padding: 28px 0;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      font-size: 17px;
-      font-weight: 780;
-      letter-spacing: -.045em;
-    }
-
-    .brand-mark {
-      display: grid;
-      place-items: center;
-      width: 39px;
-      height: 39px;
-      border: 1px solid rgba(105, 226, 239, .35);
-      border-radius: 13px;
-      color: #08131e;
-      background: linear-gradient(145deg, #a0f4f4, #66b9ee 68%, #8196ff);
-      box-shadow: 0 7px 23px rgba(71, 193, 222, .2), inset 0 1px 0 rgba(255,255,255,.65);
-      font-size: 17px;
-      font-weight: 900;
-    }
-
-    .private-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 9px 13px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: rgba(255,255,255,.035);
-      color: #c6d4e8;
-      font-size: 12px;
-      font-weight: 650;
-      letter-spacing: .035em;
-    }
-
-    .private-label::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 13px rgba(105, 226, 239, .9);
-    }
-
-    main { padding: 54px 0 62px; }
-
-    .hero {
-      position: relative;
-      overflow: hidden;
-      padding: clamp(28px, 6vw, 66px);
-      border: 1px solid rgba(152, 183, 222, .18);
-      border-radius: 30px;
-      background:
-        linear-gradient(120deg, rgba(20, 36, 57, .94), rgba(14, 23, 41, .87) 58%, rgba(23, 31, 59, .9));
-      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.055);
-      isolation: isolate;
-    }
-
-    .hero::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      width: 440px;
-      height: 440px;
-      right: -145px;
-      top: -230px;
-      border: 1px solid rgba(105, 226, 239, .16);
-      border-radius: 50%;
-      box-shadow: 0 0 0 34px rgba(105,226,239,.025), 0 0 0 75px rgba(105,226,239,.018);
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      color: var(--cyan);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: .19em;
-      text-transform: uppercase;
-    }
-
-    .eyebrow::before {
-      content: "";
-      width: 22px;
-      height: 1px;
-      background: currentColor;
-      opacity: .8;
-    }
-
-    h1 {
-      max-width: 720px;
-      margin: 22px 0 16px;
-      font-size: clamp(43px, 8vw, 78px);
-      line-height: .99;
-      letter-spacing: -.075em;
-      font-weight: 820;
-    }
-
-    h1 span {
-      color: transparent;
-      background: linear-gradient(100deg, #f2f7ff 5%, #80e2eb 47%, #9db7ff 95%);
-      -webkit-background-clip: text;
-      background-clip: text;
-    }
-
-    .intro {
-      max-width: 650px;
-      margin: 0;
-      color: var(--muted);
-      font-size: clamp(15px, 2vw, 17px);
-      line-height: 1.8;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 31px;
-    }
-
-    .button {
-      min-height: 49px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 11px;
-      padding: 0 19px;
-      border: 1px solid transparent;
-      border-radius: 14px;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 760;
-      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
-    }
-
-    .button:hover { transform: translateY(-3px); }
-    .button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
-
-    .button-primary {
-      color: #07131c;
-      background: linear-gradient(110deg, #9af1ed, #71c8ed 58%, #9aaeff);
-      box-shadow: 0 9px 27px rgba(79, 192, 222, .19), inset 0 1px 0 rgba(255,255,255,.7);
-    }
-
-    .button-primary:hover { box-shadow: 0 13px 32px rgba(79, 192, 222, .28); }
-
-    .button-secondary {
-      color: #dbe8fb;
-      border-color: rgba(170, 195, 230, .2);
-      background: rgba(255,255,255,.045);
-    }
-
-    .button-secondary:hover { border-color: rgba(105,226,239,.5); background: rgba(105,226,239,.07); }
-
-    .arrow { font-size: 17px; line-height: 1; }
-
-    .notice {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      max-width: 790px;
-      margin: 22px 0 0;
-      color: #9baec8;
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    .notice strong { color: #d5e2f4; }
-    .notice-icon { color: var(--gold); font-size: 15px; line-height: 1.4; }
-
-    .section-heading {
-      display: flex;
-      justify-content: space-between;
-      align-items: end;
-      gap: 15px;
-      margin: 43px 2px 17px;
-    }
-
-    .section-heading h2 {
-      margin: 0;
-      font-size: 16px;
-      letter-spacing: -.025em;
-    }
-
-    .section-heading p {
-      margin: 0;
-      color: #8495af;
-      font-size: 12px;
-    }
-
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 13px;
-    }
-
-    .feature {
-      min-height: 145px;
-      padding: 20px;
-      border: 1px solid var(--line);
-      border-radius: 19px;
-      background: var(--panel);
-      box-shadow: 0 12px 30px rgba(0,0,0,.12);
-      transition: transform .2s ease, border-color .2s ease, background .2s ease;
-    }
-
-    .feature:hover {
-      transform: translateY(-3px);
-      border-color: rgba(105,226,239,.28);
-      background: var(--panel-strong);
-    }
-
-    .feature-icon {
-      width: 34px;
-      height: 34px;
-      display: grid;
-      place-items: center;
-      margin-bottom: 14px;
-      border: 1px solid rgba(105,226,239,.17);
-      border-radius: 11px;
-      color: var(--cyan);
-      background: rgba(105,226,239,.07);
-      font-size: 15px;
-    }
-
-    .feature h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: -.01em; }
-    .feature p { margin: 0; color: #91a2bb; font-size: 12px; line-height: 1.65; }
-
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-top: 13px;
-    }
-
-    .step {
-      display: flex;
-      gap: 13px;
-      padding: 17px;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: rgba(255,255,255,.025);
-    }
-
-    .step-number {
-      flex: 0 0 27px;
-      width: 27px;
-      height: 27px;
-      display: grid;
-      place-items: center;
-      border-radius: 9px;
-      color: #09151e;
-      background: linear-gradient(135deg, #91e9ed, #8eafff);
-      font-size: 11px;
-      font-weight: 850;
-    }
-
-    .step strong { display: block; margin: 1px 0 5px; font-size: 12px; }
-    .step span { display: block; color: #91a2bb; font-size: 11px; line-height: 1.6; }
-
-    footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      padding: 22px 0 25px;
-      border-top: 1px solid rgba(167,190,224,.1);
-      color: #73839d;
-      font-size: 11px;
-    }
-
-    footer strong { color: #b9c9de; font-weight: 700; }
-    footer a { color: #8eabc8; text-decoration: none; }
-    footer a:hover { color: var(--cyan); }
-
-    @media (max-width: 760px) {
-      main { padding: 27px 0 42px; }
-      .hero { border-radius: 23px; }
-      .feature-grid, .steps { grid-template-columns: repeat(2, 1fr); }
-      .section-heading { align-items: flex-start; flex-direction: column; }
-    }
-
-    @media (max-width: 520px) {
-      .shell { width: min(100% - 28px, 1120px); }
-      header { padding: 18px 0; }
-      .private-label { padding: 8px 10px; font-size: 10px; }
-      .brand { font-size: 15px; }
-      .brand-mark { width: 35px; height: 35px; }
-      .hero { padding: 29px 22px; }
-      .feature-grid, .steps { grid-template-columns: 1fr; }
-      .feature { min-height: 0; }
-      .actions { flex-direction: column; }
-      .button { width: 100%; }
-      footer { flex-direction: column; align-items: flex-start; line-height: 1.6; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
-    }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; color: var(--muted); line-height: 1.55; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .app-shell { width: min(1500px, calc(100% - 36px)); margin: 0 auto; }
+    .topbar { height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
+    .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; color: #07141c; font-weight: 900; font-size: 15px; letter-spacing: -.06em; background: linear-gradient(145deg, #a4f6ef, #68c6e5 60%, #8298ff); box-shadow: 0 9px 28px rgba(80, 190, 206, .19); }
+    .brand-name { font-weight: 800; font-size: 17px; letter-spacing: -.045em; }
+    .brand-sub { color: var(--muted); font-size: 10px; letter-spacing: .13em; text-transform: uppercase; margin-top: 2px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .connection-state { display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--muted); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #71839b; box-shadow: 0 0 0 4px rgba(113,131,155,.10); }
+    .dot.online { background: var(--green); box-shadow: 0 0 0 4px rgba(119,223,176,.12); }
+    .dot.connecting { background: var(--gold); box-shadow: 0 0 0 4px rgba(232,201,139,.12); }
+    .layout { display: grid; grid-template-columns: 228px minmax(0, 1fr); gap: 24px; padding: 24px 0 30px; min-height: calc(100vh - 130px); }
+    .sidebar { display: flex; flex-direction: column; gap: 8px; }
+    .side-label { font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: #70849f; margin: 10px 12px 7px; }
+    .nav-btn { border: 1px solid transparent; background: transparent; color: #9aabc2; display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 13px; border-radius: 13px; text-align: left; font-size: 13px; transition: .18s ease; }
+    .nav-btn:hover { background: rgba(255,255,255,.04); color: var(--text); }
+    .nav-btn.active { color: #eafcff; border-color: rgba(113,227,231,.17); background: linear-gradient(110deg, rgba(72,174,187,.16), rgba(104,130,190,.08)); box-shadow: inset 3px 0 0 var(--cyan); }
+    .nav-icon { width: 21px; text-align: center; font-size: 15px; color: var(--cyan); }
+    .sidebar-note { margin-top: auto; padding: 15px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.025); }
+    .main { min-width: 0; }
+    .page { display: none; animation: fade .22s ease; }
+    .page.active { display: block; }
+    @keyframes fade { from { opacity: .65; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; margin: 2px 0 21px; }
+    h1 { margin: 0; font-size: clamp(25px, 3vw, 33px); letter-spacing: -.055em; font-weight: 780; }
+    h2 { font-size: 16px; letter-spacing: -.025em; margin: 0; }
+    h3 { font-size: 13px; margin: 0; }
+    p { color: var(--muted); line-height: 1.6; }
+    .card { background: linear-gradient(145deg, rgba(20,32,52,.88), rgba(13,22,37,.88)); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .card-pad { padding: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 16px; }
+    .span-12 { grid-column: span 12; }
+    .span-8 { grid-column: span 8; }
+    .span-7 { grid-column: span 7; }
+    .span-6 { grid-column: span 6; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+    .metric { min-height: 118px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .metric-icon { color: var(--cyan); font-size: 18px; }
+    .metric-value { font-size: 20px; font-weight: 750; letter-spacing: -.04em; }
+    .metric-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; }
+    .field-label { display: block; color: #aebed3; font-size: 11px; font-weight: 650; letter-spacing: .04em; margin: 0 0 7px; }
+    .field, .textarea { width: 100%; color: var(--text); background: rgba(4,10,18,.55); border: 1px solid var(--line-strong); border-radius: 11px; padding: 12px 13px; outline: none; transition: border .16s, box-shadow .16s; min-width: 0; }
+    .field:focus, .textarea:focus { border-color: rgba(113,227,231,.55); box-shadow: 0 0 0 3px rgba(113,227,231,.08); }
+    .textarea { resize: vertical; min-height: 92px; line-height: 1.5; }
+    .btn { border: 1px solid var(--line-strong); border-radius: 11px; padding: 10px 14px; background: rgba(255,255,255,.045); color: var(--text); font-weight: 650; font-size: 12px; transition: transform .16s, background .16s, border .16s; }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); background: rgba(255,255,255,.085); border-color: rgba(164,190,225,.35); }
+    .btn-primary { border-color: rgba(113,227,231,.32); color: #07171d; background: linear-gradient(120deg, #91eee9, #80c8ed); box-shadow: 0 7px 22px rgba(69,179,190,.14); }
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(120deg, #b1fff4, #9bd9ff); }
+    .btn-danger { color: #ffb3bd; border-color: rgba(255,143,156,.22); background: rgba(255,143,156,.07); }
+    .btn-quiet { background: transparent; }
+    .btn-block { width: 100%; }
+    .row { display: flex; align-items: center; gap: 10px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .stack { display: flex; flex-direction: column; gap: 13px; }
+    .divider { height: 1px; background: var(--line); margin: 16px 0; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; color: #a5e9e7; background: rgba(113,227,231,.08); border: 1px solid rgba(113,227,231,.16); border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .callout { border: 1px solid rgba(232,201,139,.22); background: rgba(232,201,139,.055); border-radius: 13px; padding: 12px 13px; color: #cfbd97; font-size: 11px; line-height: 1.6; }
+    .status-line { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pathbar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .pathbar .field { flex: 1; }
+    .file-table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 14px; }
+    .file-table { border-collapse: collapse; width: 100%; min-width: 600px; font-size: 12px; }
+    .file-table th { color: #8398b3; background: rgba(255,255,255,.025); text-align: left; font-size: 10px; letter-spacing: .10em; text-transform: uppercase; font-weight: 650; }
+    .file-table th, .file-table td { padding: 12px 13px; border-bottom: 1px solid var(--line); }
+    .file-table tr:last-child td { border-bottom: 0; }
+    .file-table tbody tr:hover { background: rgba(255,255,255,.025); }
+    .file-name { display: flex; align-items: center; gap: 9px; cursor: pointer; min-width: 180px; }
+    .file-kind { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: var(--cyan); background: rgba(113,227,231,.08); font-size: 9px; font-weight: 800; }
+    .file-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .btn-mini { padding: 6px 8px; border-radius: 8px; font-size: 10px; }
+    .terminal-output { min-height: 220px; max-height: 420px; overflow: auto; white-space: pre-wrap; word-break: break-word; padding: 15px; border-radius: 13px; border: 1px solid rgba(113,227,231,.13); background: #070c14; color: #c9e7e7; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .screen-wrap { border: 1px solid var(--line-strong); border-radius: 14px; overflow: hidden; background: #05080e; min-height: 220px; display: grid; place-items: center; }
+    #screenImage { display: block; max-width: 100%; max-height: 68vh; object-fit: contain; cursor: crosshair; }
+    .screen-placeholder { text-align: center; color: #8294ac; padding: 35px 15px; font-size: 12px; line-height: 1.6; }
+    .key-btn { min-width: 45px; padding: 8px 10px; }
+    .footer { border-top: 1px solid var(--line); padding: 17px 0 24px; color: #70839d; font-size: 11px; text-align: center; letter-spacing: .02em; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: rgba(3,7,13,.76); backdrop-filter: blur(12px); }
+    .connect-card { width: min(490px, 100%); padding: 27px; background: linear-gradient(145deg, rgba(23,37,59,.98), rgba(10,18,31,.98)); border: 1px solid rgba(149,185,219,.2); border-radius: 24px; box-shadow: 0 35px 100px rgba(0,0,0,.55); }
+    .connect-logo { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 18px; margin-bottom: 18px; font-weight: 900; font-size: 19px; color: #07141c; background: linear-gradient(145deg, #a4f6ef, #68c6e5 60%, #8298ff); }
+    .connect-title { font-size: 28px; letter-spacing: -.06em; font-weight: 800; margin: 0; }
+    .connect-copy { margin: 7px 0 20px; font-size: 12px; }
+    .alert { padding: 10px 12px; border-radius: 10px; font-size: 11px; line-height: 1.5; margin-top: 12px; display: none; }
+    .alert.error { display: block; color: #ffb6bf; background: rgba(255,100,120,.09); border: 1px solid rgba(255,100,120,.18); }
+    .alert.info { display: block; color: #a8e9e6; background: rgba(113,227,231,.07); border: 1px solid rgba(113,227,231,.17); }
+    .loading { width: 13px; height: 13px; border: 2px solid rgba(6,22,29,.25); border-top-color: #09212a; border-radius: 50%; display: inline-block; animation: spin .7s linear infinite; vertical-align: -2px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; gap: 16px; } .sidebar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; } .side-label, .sidebar-note { display: none; } .nav-btn { justify-content: center; flex-direction: column; gap: 5px; padding: 10px 6px; font-size: 10px; text-align: center; } .nav-icon { font-size: 17px; } }
+    @media (max-width: 700px) { .app-shell { width: min(100% - 22px, 1500px); } .topbar { height: 68px; } .brand-sub { display: none; } .connection-state { padding: 8px 9px; font-size: 10px; } .layout { padding-top: 16px; } .grid { gap: 10px; } .span-8, .span-7, .span-6, .span-5, .span-4 { grid-column: span 12; } .card-pad { padding: 15px; } .page-heading { align-items: flex-start; flex-direction: column; } .pathbar { flex-wrap: wrap; } .pathbar .field { flex-basis: 100%; } .file-table { min-width: 560px; } }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <header>
-      <a class="brand" href="./" aria-label="Power SK home">
-        <span class="brand-mark">SK</span>
-        <span>Power SK</span>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Power SK home">
+        <div class="brand-mark">SK</div>
+        <div><div class="brand-name">Power SK</div><div class="brand-sub">Private P2P Console</div></div>
       </a>
-      <span class="private-label">PRIVATE ACCESS PORTAL</span>
+      <div class="top-actions">
+        <div class="connection-state"><span id="topDot" class="dot"></span><span id="topStatus">Not connected</span></div>
+        <button class="btn btn-quiet" id="disconnectTop" disabled>Disconnect</button>
+      </div>
     </header>
 
-    <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="eyebrow">Your computer, wherever you are</div>
-        <h1 id="hero-title"><span>Power</span> SK.</h1>
-        <p class="intro">
-          One secure doorway to your Windows workstation. Connect to your computer remotely
-          and use its desktop, files, documents, media and installed applications from a
-          trusted device.
-        </p>
-        <div class="actions">
-          <a class="button button-primary" href="https://remotedesktop.google.com/access" target="_blank" rel="noopener noreferrer">
-            Open Remote Desktop <span class="arrow" aria-hidden="true">↗</span>
-          </a>
-          <a class="button button-secondary" href="https://remotedesktop.google.com/access" target="_blank" rel="noopener noreferrer">
-            Set Up This Computer <span class="arrow" aria-hidden="true">↗</span>
-          </a>
+    <div class="layout" id="appLayout">
+      <aside class="sidebar">
+        <div class="side-label">Workspace</div>
+        <button class="nav-btn active" data-page="overview"><span class="nav-icon">◈</span>Overview</button>
+        <button class="nav-btn" data-page="files"><span class="nav-icon">▤</span>File manager</button>
+        <button class="nav-btn" data-page="terminal"><span class="nav-icon">&gt;_</span>Terminal</button>
+        <button class="nav-btn" data-page="desktop"><span class="nav-icon">▣</span>Desktop</button>
+        <div class="sidebar-note">
+          <div class="pill">Direct WebRTC</div>
+          <p class="small" style="margin:10px 0 0">The data connection is peer-to-peer. A signaling service is used only to help peers find each other.</p>
         </div>
-        <p class="notice">
-          <span class="notice-icon" aria-hidden="true">◆</span>
-          <span><strong>Security note:</strong> Power SK is a launch portal. The live remote session is provided by
-          Chrome Remote Desktop, not by this public website. Set up the host on your own computer and protect it
-          with your Google account and a strong access PIN. Never publish or share your PIN.</span>
-        </p>
-      </section>
+      </aside>
 
-      <div class="section-heading">
-        <h2>What you can do in a remote session</h2>
-        <p>Available through the connected computer's desktop</p>
-      </div>
+      <main class="main">
+        <section class="page active" id="page-overview">
+          <div class="page-heading"><div><div class="pill">Remote workspace</div><h1 style="margin-top:10px">Control center</h1><div class="small">Your Windows computer, connected directly to this browser.</div></div><button class="btn btn-primary" id="quickDesktop" disabled>Open desktop view</button></div>
+          <div class="grid">
+            <div class="card card-pad span-4 metric"><div class="between"><span class="metric-label">Connection</span><span class="metric-icon">◉</span></div><div><div class="metric-value" id="metricConnection">Offline</div><div class="small" id="metricConnectionSub">Waiting for a peer</div></div></div>
+            <div class="card card-pad span-4 metric"><div class="between"><span class="metric-label">Host computer</span><span class="metric-icon">▣</span></div><div><div class="metric-value" id="metricHost">—</div><div class="small" id="metricUser">Device details appear after authentication</div></div></div>
+            <div class="card card-pad span-4 metric"><div class="between"><span class="metric-label">Transport</span><span class="metric-icon">⌁</span></div><div><div class="metric-value">WebRTC P2P</div><div class="small">STUN only · no TURN fallback</div></div></div>
 
-      <section class="feature-grid" aria-label="Remote desktop capabilities">
-        <article class="feature">
-          <div class="feature-icon" aria-hidden="true">▣</div>
-          <h3>Screen &amp; Input</h3>
-          <p>View the desktop and interact with the computer using its keyboard and mouse.</p>
-        </article>
-        <article class="feature">
-          <div class="feature-icon" aria-hidden="true">▤</div>
-          <h3>Files &amp; Documents</h3>
-          <p>Browse folders, open documents and manage files through the remote desktop.</p>
-        </article>
-        <article class="feature">
-          <div class="feature-icon" aria-hidden="true">▷</div>
-          <h3>Photos &amp; Media</h3>
-          <p>Open images, play videos or music, and use the media applications on your PC.</p>
-        </article>
-        <article class="feature">
-          <div class="feature-icon" aria-hidden="true">⌘</div>
-          <h3>Apps &amp; Tools</h3>
-          <p>Launch installed software and use normal Windows features remotely.</p>
-        </article>
-        <article class="feature">
-          <div class="feature-icon" aria-hidden="true">$_</div>
-          <h3>Terminal &amp; Commands</h3>
-          <p>Use Command Prompt or PowerShell inside your remote desktop when needed.</p>
-        </article>
-        <article class="feature">
-          <div class="feature-icon" aria-hidden="true">⌁</div>
-          <h3>Work From Another Device</h3>
-          <p>Connect from a supported computer or mobile device using the remote-access service.</p>
-        </article>
-      </section>
+            <div class="card card-pad span-7">
+              <div class="between"><div><h2>Quick actions</h2><div class="small" style="margin-top:4px">Move directly to a remote tool.</div></div><span class="pill">Host access</span></div>
+              <div class="grid" style="margin-top:17px;gap:10px">
+                <div class="span-6"><button class="btn btn-block" data-goto="files">▤ &nbsp; Browse files</button></div>
+                <div class="span-6"><button class="btn btn-block" data-goto="terminal">&gt;_ &nbsp; Open terminal</button></div>
+                <div class="span-6"><button class="btn btn-block" data-goto="desktop">▣ &nbsp; View desktop</button></div>
+                <div class="span-6"><button class="btn btn-block" id="refreshOverview" disabled>↻ &nbsp; Refresh status</button></div>
+              </div>
+              <div class="divider"></div>
+              <label class="field-label" for="launchPath">Open a file, folder, or application on the host</label>
+              <div class="row"><input class="field" id="launchPath" placeholder="C:\\Path\\to\\file.exe or document.pdf"><button class="btn btn-primary" id="launchBtn" disabled>Open</button></div>
+              <div class="small" style="margin-top:8px">Runs under the Windows account that started the host agent.</div>
+            </div>
 
-      <div class="section-heading">
-        <h2>First-time setup</h2>
-        <p>Do this once on the computer you want to access</p>
-      </div>
+            <div class="card card-pad span-5">
+              <h2>Session details</h2>
+              <div class="stack" style="margin-top:16px;gap:12px">
+                <div class="between"><span class="small">Computer</span><strong id="detailHost" style="font-size:12px">—</strong></div>
+                <div class="divider" style="margin:0"></div>
+                <div class="between"><span class="small">Windows user</span><strong id="detailUser" style="font-size:12px">—</strong></div>
+                <div class="divider" style="margin:0"></div>
+                <div class="between"><span class="small">Operating system</span><strong id="detailOS" style="font-size:12px;text-align:right">—</strong></div>
+                <div class="divider" style="margin:0"></div>
+                <div class="between"><span class="small">Home folder</span><strong id="detailHome" class="mono" style="font-size:10px;text-align:right;max-width:60%;overflow-wrap:anywhere">—</strong></div>
+              </div>
+            </div>
 
-      <section class="steps" aria-label="Setup steps">
-        <div class="step">
-          <span class="step-number">01</span>
-          <div><strong>Enable remote access</strong><span>On your Windows laptop, open the setup page and follow Google's host installation steps.</span></div>
-        </div>
-        <div class="step">
-          <span class="step-number">02</span>
-          <div><strong>Choose a secure PIN</strong><span>Use a strong PIN and keep your Google account protected with two-step verification.</span></div>
-        </div>
-        <div class="step">
-          <span class="step-number">03</span>
-          <div><strong>Connect privately</strong><span>From your other device, open Remote Desktop, sign in to the same account and select your PC.</span></div>
-        </div>
-      </section>
-    </main>
+            <div class="span-12 callout"><strong>Connection note:</strong> This build attempts direct WebRTC connectivity only. If the host or browser is behind a network that blocks direct NAT traversal, the connection may fail. No relay fallback is enabled. Keep the Power SK host window open on the Windows computer.</div>
+          </div>
+        </section>
 
-    <footer>
-      <span>© 2026 <strong>Sanchar Koirala</strong>. Designed, built and owned by Sanchar Koirala.</span>
-      <a href="https://power-sk.pages.dev">Power SK <span aria-hidden="true">↗</span></a>
-    </footer>
+        <section class="page" id="page-files">
+          <div class="page-heading"><div><h1>File manager</h1><div class="small">Browse the host computer and transfer files to or from this device.</div></div><div class="toolbar"><button class="btn" id="upFolder" disabled>↑ Parent</button><button class="btn" id="refreshFiles" disabled>↻ Refresh</button></div></div>
+          <div class="card card-pad">
+            <div class="pathbar"><input class="field mono" id="filePath" placeholder="C:\\ or a full folder path"><button class="btn btn-primary" id="goPath" disabled>Go</button></div>
+            <div class="toolbar" style="margin-top:12px"><button class="btn" id="uploadBtn" disabled>↑ Upload file</button><input type="file" id="uploadInput" class="hidden"><button class="btn" id="newFolderBtn" disabled>＋ New folder</button><span class="small" id="fileCount" style="margin-left:auto">Not connected</span></div>
+            <div class="divider"></div>
+            <div class="file-table-wrap"><table class="file-table"><thead><tr><th>Name</th><th>Type</th><th>Size</th><th>Modified</th><th style="text-align:right">Actions</th></tr></thead><tbody id="fileRows"><tr><td colspan="5" class="muted">Connect to your host to browse files.</td></tr></tbody></table></div>
+            <div class="small" style="margin-top:10px">Transfers are limited to 25 MB per file in this prototype. Windows permission restrictions still apply.</div>
+          </div>
+        </section>
+
+        <section class="page" id="page-terminal">
+          <div class="page-heading"><div><h1>Terminal</h1><div class="small">Run PowerShell commands as the Windows user running the agent.</div></div><span class="pill">Current-user permissions</span></div>
+          <div class="card card-pad">
+            <label class="field-label" for="terminalCwd">Working directory</label>
+            <input class="field mono" id="terminalCwd" placeholder="C:\\Users\\...">
+            <label class="field-label" for="commandInput" style="margin-top:15px">PowerShell command</label>
+            <textarea class="textarea mono" id="commandInput" placeholder="Get-ComputerInfo | Select-Object CsName, WindowsVersion, OsArchitecture"></textarea>
+            <div class="row-wrap" style="margin-top:10px"><button class="btn btn-primary" id="runCommand" disabled>Run command</button><button class="btn" id="clearTerminal">Clear output</button><span class="small">30-second execution timeout · output capped</span></div>
+            <div class="divider"></div>
+            <div class="between" style="margin-bottom:9px"><h3>Output</h3><span class="small" id="terminalStatus">No command executed</span></div>
+            <pre class="terminal-output" id="terminalOutput">Power SK terminal is ready after connecting.</pre>
+          </div>
+        </section>
+
+        <section class="page" id="page-desktop">
+          <div class="page-heading"><div><h1>Desktop</h1><div class="small">Request screen snapshots, click the desktop, and send keyboard text.</div></div><div class="toolbar"><button class="btn btn-primary" id="captureScreen" disabled>Capture screen</button><label class="small row" style="gap:6px"><input type="checkbox" id="autoScreen"> Auto refresh</label></div></div>
+          <div class="card card-pad">
+            <div class="between" style="margin-bottom:11px"><h2>Remote screen</h2><span class="small" id="screenTimestamp">No capture yet</span></div>
+            <div class="screen-wrap" id="screenWrap"><div class="screen-placeholder">Connect to the Windows host, then select <strong>Capture screen</strong>.<br>The image is a compressed snapshot, not a continuous video stream.</div><img id="screenImage" class="hidden" alt="Remote Windows desktop"></div>
+            <div class="small" style="margin-top:9px">Click inside the displayed screen to send a left-click. Right-click the image for a remote right-click. Secure desktop/UAC prompts cannot be controlled by this user-level agent.</div>
+            <div class="divider"></div>
+            <label class="field-label" for="typeText">Type text on the host</label>
+            <div class="row"><input class="field" id="typeText" placeholder="Type text into the focused host application"><button class="btn btn-primary" id="sendText" disabled>Send</button></div>
+            <div class="row-wrap" style="margin-top:10px">
+              <button class="btn key-btn" data-key="ENTER" disabled>Enter</button><button class="btn key-btn" data-key="TAB" disabled>Tab</button><button class="btn key-btn" data-key="ESC" disabled>Esc</button><button class="btn key-btn" data-key="BACKSPACE" disabled>Backspace</button><button class="btn key-btn" data-key="CTRL_A" disabled>Ctrl+A</button><button class="btn key-btn" data-key="CTRL_C" disabled>Ctrl+C</button><button class="btn key-btn" data-key="CTRL_V" disabled>Ctrl+V</button><button class="btn key-btn" data-key="ALT_F4" disabled>Alt+F4</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <footer class="footer">© 2026 Sanchar Koirala. Power SK is independently made and maintained by Sanchar Koirala.</footer>
   </div>
+
+  <div class="modal-backdrop" id="connectModal">
+    <div class="connect-card">
+      <div class="connect-logo">SK</div>
+      <div class="pill">Private direct connection</div>
+      <h1 class="connect-title" style="margin-top:12px">Power SK</h1>
+      <p class="connect-copy">Connect to your Windows computer using the Peer ID and one-run Access Key shown in the Power SK host window.</p>
+      <div class="stack">
+        <div><label class="field-label" for="peerIdInput">Host Peer ID</label><input class="field mono" id="peerIdInput" autocomplete="off" spellcheck="false" placeholder="Paste the Peer ID from your host window"></div>
+        <div><label class="field-label" for="accessKeyInput">One-run Access Key</label><input class="field mono" id="accessKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the Access Key from your host window"></div>
+        <button class="btn btn-primary btn-block" id="connectBtn">Connect to my computer</button>
+      </div>
+      <div class="alert" id="connectAlert"></div>
+      <div class="divider"></div>
+      <div class="small">Your website is static. The local Windows agent creates the peer connection. Keep the host console open. The access key is not saved by this page.</div>
+      <div class="callout" style="margin-top:13px">Security: anyone with the current Peer ID and Access Key can control the active host session. Keep the key private. Stop the host when you are finished.</div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+      const $ = id => document.getElementById(id);
+      const STUN_CONFIG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+      const MAX_FILE_SIZE = 25 * 1024 * 1024;
+      let peer = null;
+      let conn = null;
+      let authenticated = false;
+      let deviceInfo = null;
+      let currentPath = '';
+      let requestCounter = 0;
+      const pending = new Map();
+      const downloads = new Map();
+      const screenshots = new Map();
+      let screenTimer = null;
+      let screenBusy = false;
+
+      function makeId() { return `${Date.now()}-${++requestCounter}-${Math.random().toString(36).slice(2, 8)}`; }
+      function setStatus(text, state = '') {
+        $('topStatus').textContent = text;
+        $('topDot').className = `dot ${state}`;
+      }
+      function showAlert(text, kind = 'error') {
+        const box = $('connectAlert');
+        box.textContent = text;
+        box.className = `alert ${kind}`;
+      }
+      function hideAlert() { $('connectAlert').className = 'alert'; }
+      function showPage(name) {
+        document.querySelectorAll('.page').forEach(page => page.classList.toggle('active', page.id === `page-${name}`));
+        document.querySelectorAll('.nav-btn').forEach(button => button.classList.toggle('active', button.dataset.page === name));
+        if (name === 'desktop' && authenticated && !$('screenImage').src) capture();
+      }
+      function setControlsEnabled(enabled) {
+        ['disconnectTop', 'quickDesktop', 'refreshOverview', 'launchBtn', 'goPath', 'upFolder', 'refreshFiles', 'uploadBtn', 'newFolderBtn', 'runCommand', 'captureScreen', 'sendText'].forEach(id => $(id).disabled = !enabled);
+        document.querySelectorAll('[data-key]').forEach(button => button.disabled = !enabled);
+        document.querySelectorAll('[data-goto]').forEach(button => button.disabled = !enabled);
+        $('peerIdInput').disabled = false;
+      }
+      function rejectPending(reason) {
+        for (const item of pending.values()) {
+          clearTimeout(item.timer);
+          item.reject(new Error(reason));
+        }
+        pending.clear();
+      }
+      function disconnect(showModal = true) {
+        authenticated = false;
+        screenBusy = false;
+        if (screenTimer) { clearInterval(screenTimer); screenTimer = null; }
+        try { if (conn) conn.close(); } catch (_) {}
+        try { if (peer) peer.destroy(); } catch (_) {}
+        conn = null; peer = null; deviceInfo = null;
+        rejectPending('Connection closed.');
+        setControlsEnabled(false);
+        setStatus('Not connected');
+        $('screenImage').removeAttribute('src');
+        $('screenImage').classList.add('hidden');
+        $('screenWrap').querySelector('.screen-placeholder')?.classList.remove('hidden');
+        $('screenTimestamp').textContent = 'No capture yet';
+        $('autoScreen').checked = false;
+        $('metricConnection').textContent = 'Offline';
+        $('metricConnectionSub').textContent = 'Waiting for a peer';
+        $('metricHost').textContent = '—';
+        $('metricUser').textContent = 'Device details appear after authentication';
+        ['detailHost','detailUser','detailOS','detailHome'].forEach(id => $(id).textContent = '—');
+        if (showModal) $('connectModal').classList.remove('hidden');
+      }
+      function sendRaw(message) {
+        if (!conn || !conn.open) throw new Error('Not connected to the host.');
+        conn.send(message);
+      }
+      function request(type, payload = {}, timeout = 30000) {
+        if (!authenticated) return Promise.reject(new Error('Connect to the host first.'));
+        const requestId = makeId();
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(() => {
+            pending.delete(requestId);
+            reject(new Error('The host did not respond in time.'));
+          }, timeout);
+          pending.set(requestId, { resolve, reject, timer });
+          try { sendRaw({ type, requestId, ...payload }); }
+          catch (error) { clearTimeout(timer); pending.delete(requestId); reject(error); }
+        });
+      }
+      function settle(requestId, error, value) {
+        const item = pending.get(requestId);
+        if (!item) return;
+        clearTimeout(item.timer);
+        pending.delete(requestId);
+        if (error) item.reject(error); else item.resolve(value);
+      }
+      async function hmacProof(secret, nonce) {
+        const encoder = new TextEncoder();
+        const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+        const signed = await crypto.subtle.sign('HMAC', key, encoder.encode(nonce));
+        return Array.from(new Uint8Array(signed), byte => byte.toString(16).padStart(2, '0')).join('');
+      }
+      function connect() {
+        const peerId = $('peerIdInput').value.trim();
+        const accessKey = $('accessKeyInput').value.trim();
+        if (!peerId || !accessKey) { showAlert('Enter both the Host Peer ID and the one-run Access Key.'); return; }
+        if (!window.Peer) { showAlert('The PeerJS library could not load. Check the internet connection and reload this page.'); return; }
+        hideAlert();
+        $('connectBtn').disabled = true;
+        $('connectBtn').innerHTML = '<span class="loading"></span> Connecting...';
+        setStatus('Connecting', 'connecting');
+        try {
+          peer = new Peer(undefined, { config: STUN_CONFIG, debug: 0 });
+        } catch (error) {
+          showAlert(error.message);
+          resetConnectButton();
+          return;
+        }
+        peer.on('open', () => {
+          conn = peer.connect(peerId, { reliable: true, serialization: 'json' });
+          conn.on('open', () => {
+            setStatus('Peer reached · authenticating', 'connecting');
+            showAlert('Peer reached. Verifying the one-run access key...', 'info');
+          });
+          conn.on('data', async message => {
+            try {
+              if (message && message.type === 'challenge') {
+                const proof = await hmacProof(accessKey, message.nonce);
+                sendRaw({ type: 'auth', proof });
+                return;
+              }
+              handleMessage(message);
+            } catch (error) {
+              showAlert(`Connection error: ${error.message}`);
+            }
+          });
+          conn.on('close', () => {
+            disconnect(true);
+            showAlert('The host closed the peer connection.', 'error');
+            resetConnectButton();
+          });
+          conn.on('error', error => {
+            showAlert(`Peer connection error: ${error.message}`);
+            resetConnectButton();
+          });
+        });
+        peer.on('error', error => {
+          const detail = error.type === 'peer-unavailable'
+            ? 'That Peer ID is not online. Check that the Power SK batch window is still running.'
+            : `PeerJS error: ${error.type || error.message}`;
+          showAlert(detail);
+          setStatus('Connection failed');
+          resetConnectButton();
+        });
+      }
+      function resetConnectButton() {
+        $('connectBtn').disabled = false;
+        $('connectBtn').textContent = 'Connect to my computer';
+      }
+      function handleMessage(message) {
+        if (!message || typeof message !== 'object') return;
+        if (message.type === 'auth-failed') {
+          showAlert('Access key not accepted. Check the value shown in the host window.');
+          resetConnectButton();
+          return;
+        }
+        if (message.type === 'ready') {
+          authenticated = true;
+          deviceInfo = message.device || {};
+          $('connectModal').classList.add('hidden');
+          $('accessKeyInput').value = '';
+          setControlsEnabled(true);
+          setStatus('Direct peer connected', 'online');
+          $('metricConnection').textContent = 'Connected';
+          $('metricConnectionSub').textContent = 'Authenticated WebRTC session';
+          $('metricHost').textContent = deviceInfo.hostname || 'Windows host';
+          $('metricUser').textContent = deviceInfo.username || 'User session';
+          $('detailHost').textContent = deviceInfo.hostname || '—';
+          $('detailUser').textContent = deviceInfo.username || '—';
+          $('detailOS').textContent = deviceInfo.platform || '—';
+          $('detailHome').textContent = deviceInfo.home || '—';
+          $('filePath').value = deviceInfo.home || 'C:\\';
+          $('terminalCwd').value = deviceInfo.home || '';
+          showAlert('Authenticated successfully.', 'info');
+          setTimeout(hideAlert, 1600);
+          loadFiles(deviceInfo.home || 'C:\\');
+          return;
+        }
+        if (message.type === 'screenshot-start') {
+          screenshots.set(message.transferId, { requestId: message.requestId, chunks: [], capturedAt: message.capturedAt });
+          return;
+        }
+        if (message.type === 'screenshot-chunk') {
+          const transfer = screenshots.get(message.transferId);
+          if (transfer) transfer.chunks.push(message.data);
+          return;
+        }
+        if (message.type === 'screenshot-end') {
+          const transfer = screenshots.get(message.transferId);
+          if (transfer) {
+            screenshots.delete(message.transferId);
+            settle(message.requestId, null, { data: transfer.chunks.join(''), capturedAt: transfer.capturedAt });
+          }
+          return;
+        }
+        if (message.type === 'download-start') {
+          downloads.set(message.transferId, { name: message.name, size: message.size, chunks: [] });
+          return;
+        }
+        if (message.type === 'download-chunk') {
+          const transfer = downloads.get(message.transferId);
+          if (transfer) transfer.chunks.push(message.data);
+          return;
+        }
+        if (message.type === 'download-end') {
+          const transfer = downloads.get(message.transferId);
+          if (transfer) {
+            try {
+              const binary = atob(transfer.chunks.join(''));
+              const bytes = new Uint8Array(binary.length);
+              for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+              const blob = new Blob([bytes]);
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a'); a.href = url; a.download = transfer.name; a.click();
+              setTimeout(() => URL.revokeObjectURL(url), 5000);
+              downloads.delete(message.transferId);
+              settle(message.requestId, null, { message: `Downloaded ${transfer.name}` });
+              notify(`Downloaded ${transfer.name}`);
+            } catch (error) { settle(message.requestId, error); }
+          }
+          return;
+        }
+        if (message.type === 'upload-ready') {
+          const item = pending.get(message.requestId);
+          if (item && item.onReady) item.onReady(message);
+          return;
+        }
+        if (message.type === 'operation-error') {
+          settle(message.requestId, new Error(message.message || 'Operation failed.'));
+          notify(message.message || 'Operation failed.', true);
+          return;
+        }
+        if (message.type === 'list-result' || message.type === 'screenshot-result' || message.type === 'exec-result' || message.type === 'action-complete' || message.type === 'upload-complete' || message.type === 'pong') {
+          settle(message.requestId, null, message);
+        }
+      }
+      function notify(message, bad = false) {
+        $('metricConnectionSub').textContent = message;
+        $('metricConnectionSub').style.color = bad ? 'var(--red)' : 'var(--muted)';
+      }
+      function formatSize(size) {
+        if (!Number.isFinite(size)) return '—';
+        if (size < 1024) return `${size} B`;
+        if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+        if (size < 1024 * 1024 * 1024) return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+        return `${(size / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+      }
+      function formatDate(value) {
+        if (!value) return '—';
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
+      }
+      async function loadFiles(target = currentPath || deviceInfo?.home || 'C:\\') {
+        try {
+          const result = await request('list', { path: target });
+          currentPath = result.path;
+          $('filePath').value = result.path;
+          $('fileCount').textContent = result.truncated ? `Showing ${result.items.length} of ${result.total} items` : `${result.items.length} items`;
+          $('upFolder').disabled = !result.parent;
+          renderFileRows(result.items);
+        } catch (error) { notify(error.message, true); }
+      }
+      function renderFileRows(items) {
+        const body = $('fileRows');
+        body.replaceChildren();
+        if (!items.length) {
+          const tr = document.createElement('tr'); const td = document.createElement('td');
+          td.colSpan = 5; td.className = 'muted'; td.textContent = 'This folder is empty.'; tr.append(td); body.append(tr); return;
+        }
+        for (const item of items) {
+          const tr = document.createElement('tr');
+          const nameTd = document.createElement('td');
+          const nameBox = document.createElement('div'); nameBox.className = 'file-name';
+          const icon = document.createElement('span'); icon.className = 'file-kind'; icon.textContent = item.isDirectory ? 'DIR' : ((item.name.split('.').pop() || 'FILE').slice(0, 4).toUpperCase());
+          const name = document.createElement('span'); name.textContent = item.name; name.title = item.path;
+          nameBox.append(icon, name); nameTd.append(nameBox);
+          nameBox.addEventListener('dblclick', () => item.isDirectory ? loadFiles(item.path) : openRemote(item.path));
+          const typeTd = document.createElement('td'); typeTd.className = 'muted'; typeTd.textContent = item.isDirectory ? 'Folder' : 'File';
+          const sizeTd = document.createElement('td'); sizeTd.className = 'muted mono'; sizeTd.textContent = item.isDirectory ? '—' : formatSize(item.size);
+          const dateTd = document.createElement('td'); dateTd.className = 'muted'; dateTd.textContent = formatDate(item.modified);
+          const actionTd = document.createElement('td');
+          const actions = document.createElement('div'); actions.className = 'file-actions';
+          if (item.isDirectory) {
+            const enter = document.createElement('button'); enter.className = 'btn btn-mini'; enter.textContent = 'Open'; enter.onclick = () => loadFiles(item.path); actions.append(enter);
+          } else {
+            const open = document.createElement('button'); open.className = 'btn btn-mini'; open.textContent = 'Open'; open.onclick = () => openRemote(item.path);
+            const download = document.createElement('button'); download.className = 'btn btn-mini'; download.textContent = 'Download'; download.onclick = () => downloadRemote(item.path);
+            actions.append(open, download);
+          }
+          const del = document.createElement('button'); del.className = 'btn btn-mini btn-danger'; del.textContent = 'Delete'; del.onclick = () => deleteRemote(item.path); actions.append(del);
+          actionTd.append(actions); tr.append(nameTd, typeTd, sizeTd, dateTd, actionTd); body.append(tr);
+        }
+      }
+      async function openRemote(target) {
+        try { const result = await request('open', { path: target }); notify(result.message); }
+        catch (error) { notify(error.message, true); }
+      }
+      async function downloadRemote(target) {
+        try { notify(`Downloading ${target}...`); const result = await request('download', { path: target }, 120000); notify(result.message); }
+        catch (error) { notify(error.message, true); }
+      }
+      async function deleteRemote(target) {
+        if (!confirm(`Delete this item?\n\n${target}\n\nFolders must be empty.`)) return;
+        try { const result = await request('delete', { path: target }); notify(result.message); loadFiles(currentPath); }
+        catch (error) { notify(error.message, true); }
+      }
+      async function createFolder() {
+        const name = prompt('New folder name:');
+        if (!name) return;
+        try { const result = await request('mkdir', { directory: currentPath, name }); notify(result.message); loadFiles(currentPath); }
+        catch (error) { notify(error.message, true); }
+      }
+      async function uploadFile(file) {
+        if (!file) return;
+        if (file.size > MAX_FILE_SIZE) { alert('This prototype supports uploads up to 25 MB.'); return; }
+        const requestId = makeId();
+        $('fileCount').textContent = `Uploading ${file.name}...`;
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(() => { pending.delete(requestId); reject(new Error('Upload timed out.')); }, 120000);
+          pending.set(requestId, {
+            timer,
+            resolve: value => { clearTimeout(timer); pending.delete(requestId); resolve(value); },
+            reject: error => { clearTimeout(timer); pending.delete(requestId); reject(error); },
+            onReady: async () => {
+              try {
+                const chunkSize = 32 * 1024;
+                for (let offset = 0; offset < file.size; offset += chunkSize) {
+                  const slice = await file.slice(offset, offset + chunkSize).arrayBuffer();
+                  const bytes = new Uint8Array(slice);
+                  let binary = '';
+                  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+                  sendRaw({ type: 'upload-chunk', transferId: requestId, data: btoa(binary) });
+                  await new Promise(r => setTimeout(r, 5));
+                }
+                sendRaw({ type: 'upload-end', transferId: requestId });
+              } catch (error) {
+                clearTimeout(timer); pending.delete(requestId); reject(error);
+              }
+            }
+          });
+          try {
+            sendRaw({ type: 'upload-start', requestId, transferId: requestId, directory: currentPath, name: file.name, size: file.size });
+          } catch (error) { clearTimeout(timer); pending.delete(requestId); reject(error); }
+        }).then(result => { notify(`Uploaded ${file.name}`); loadFiles(currentPath); return result; })
+          .catch(error => { notify(error.message, true); });
+      }
+      async function capture() {
+        if (!authenticated || screenBusy) return;
+        screenBusy = true;
+        $('captureScreen').disabled = true;
+        try {
+          const result = await request('screenshot', {}, 35000);
+          $('screenImage').src = `data:image/jpeg;base64,${result.data}`;
+          $('screenImage').classList.remove('hidden');
+          $('screenWrap').querySelector('.screen-placeholder')?.classList.add('hidden');
+          $('screenTimestamp').textContent = `Captured ${new Date(result.capturedAt).toLocaleTimeString()}`;
+        } catch (error) {
+          $('screenTimestamp').textContent = error.message;
+        } finally {
+          screenBusy = false;
+          $('captureScreen').disabled = !authenticated;
+        }
+      }
+      async function sendMouseClick(event, button = 'left') {
+        if (!authenticated || $('screenImage').classList.contains('hidden')) return;
+        const rect = $('screenImage').getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+        const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+        try { await request('mouse-click', { x, y, button }, 15000); }
+        catch (error) { notify(error.message, true); }
+      }
+      async function sendText() {
+        const text = $('typeText').value;
+        if (!text) return;
+        try { await request('type-text', { text }, 15000); $('typeText').value = ''; }
+        catch (error) { notify(error.message, true); }
+      }
+      async function runCommand() {
+        const command = $('commandInput').value.trim();
+        if (!command) return;
+        $('runCommand').disabled = true;
+        $('terminalStatus').textContent = 'Running...';
+        $('terminalOutput').textContent = `PS ${$('terminalCwd').value || deviceInfo?.home || ''}> ${command}\n\n`;
+        try {
+          const result = await request('exec', { command, cwd: $('terminalCwd').value || deviceInfo?.home || '' }, 40000);
+          $('terminalOutput').textContent += result.stdout || '';
+          if (result.stderr) $('terminalOutput').textContent += `\n${result.stderr}`;
+          $('terminalOutput').textContent += `\n\n[exit code: ${result.exitCode}${result.timedOut ? ' · timed out' : ''}]`;
+          $('terminalStatus').textContent = `Completed · exit ${result.exitCode}`;
+        } catch (error) {
+          $('terminalOutput').textContent += `\n${error.message}`;
+          $('terminalStatus').textContent = 'Failed';
+        } finally { $('runCommand').disabled = !authenticated; }
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(button => button.addEventListener('click', () => showPage(button.dataset.page)));
+      document.querySelectorAll('[data-goto]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.goto)));
+      $('connectBtn').addEventListener('click', connect);
+      $('disconnectTop').addEventListener('click', () => disconnect(true));
+      $('quickDesktop').addEventListener('click', () => showPage('desktop'));
+      $('refreshOverview').addEventListener('click', () => request('ping').then(() => notify('Host responded.')).catch(e => notify(e.message, true)));
+      $('launchBtn').addEventListener('click', () => { const value = $('launchPath').value.trim(); if (value) openRemote(value); });
+      $('goPath').addEventListener('click', () => loadFiles($('filePath').value.trim()));
+      $('filePath').addEventListener('keydown', event => { if (event.key === 'Enter') loadFiles($('filePath').value.trim()); });
+      $('upFolder').addEventListener('click', () => { const parent = currentPath.replace(/[\\/]+$/, '').replace(/[\\/][^\\/]*$/, '') || 'C:\\'; loadFiles(parent); });
+      $('refreshFiles').addEventListener('click', () => loadFiles(currentPath));
+      $('newFolderBtn').addEventListener('click', createFolder);
+      $('uploadBtn').addEventListener('click', () => $('uploadInput').click());
+      $('uploadInput').addEventListener('change', event => { uploadFile(event.target.files[0]); event.target.value = ''; });
+      $('runCommand').addEventListener('click', runCommand);
+      $('commandInput').addEventListener('keydown', event => { if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') runCommand(); });
+      $('clearTerminal').addEventListener('click', () => { $('terminalOutput').textContent = ''; $('terminalStatus').textContent = 'Output cleared'; });
+      $('captureScreen').addEventListener('click', capture);
+      $('screenImage').addEventListener('click', event => sendMouseClick(event, 'left'));
+      $('screenImage').addEventListener('contextmenu', event => { event.preventDefault(); sendMouseClick(event, 'right'); });
+      $('sendText').addEventListener('click', sendText);
+      $('typeText').addEventListener('keydown', event => { if (event.key === 'Enter') sendText(); });
+      document.querySelectorAll('[data-key]').forEach(button => button.addEventListener('click', async () => {
+        try { await request('key', { key: button.dataset.key }, 15000); }
+        catch (error) { notify(error.message, true); }
+      }));
+      $('autoScreen').addEventListener('change', event => {
+        if (screenTimer) clearInterval(screenTimer);
+        screenTimer = null;
+        if (event.target.checked && authenticated) screenTimer = setInterval(capture, 1800);
+      });
+      window.addEventListener('beforeunload', () => { try { if (conn) conn.close(); if (peer) peer.destroy(); } catch (_) {} });
+      setControlsEnabled(false);
+    })();
+  </script>
 </body>
 </html>
