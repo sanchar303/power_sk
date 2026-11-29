@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Power SK — Sanchar Koirala's private remote access launchpad.">
+  <title>Power SK</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d18;
+      --panel: rgba(17, 26, 45, .78);
+      --panel-strong: rgba(22, 34, 57, .92);
+      --line: rgba(167, 190, 224, .13);
+      --text: #edf4ff;
+      --muted: #9aaac3;
+      --cyan: #69e2ef;
+      --blue: #77a9ff;
+      --gold: #e9c77e;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .38);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-height: 100%; scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 14% 8%, rgba(43, 114, 157, .22), transparent 34rem),
+        radial-gradient(ellipse at 88% 20%, rgba(77, 91, 174, .19), transparent 31rem),
+        radial-gradient(ellipse at 50% 100%, rgba(28, 124, 135, .10), transparent 42rem),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a { color: inherit; }
+
+    .shell {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      padding: 28px 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      font-size: 17px;
+      font-weight: 780;
+      letter-spacing: -.045em;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 39px;
+      height: 39px;
+      border: 1px solid rgba(105, 226, 239, .35);
+      border-radius: 13px;
+      color: #08131e;
+      background: linear-gradient(145deg, #a0f4f4, #66b9ee 68%, #8196ff);
+      box-shadow: 0 7px 23px rgba(71, 193, 222, .2), inset 0 1px 0 rgba(255,255,255,.65);
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .private-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.035);
+      color: #c6d4e8;
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: .035em;
+    }
+
+    .private-label::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 13px rgba(105, 226, 239, .9);
+    }
+
+    main { padding: 54px 0 62px; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(28px, 6vw, 66px);
+      border: 1px solid rgba(152, 183, 222, .18);
+      border-radius: 30px;
+      background:
+        linear-gradient(120deg, rgba(20, 36, 57, .94), rgba(14, 23, 41, .87) 58%, rgba(23, 31, 59, .9));
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.055);
+      isolation: isolate;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 440px;
+      height: 440px;
+      right: -145px;
+      top: -230px;
+      border: 1px solid rgba(105, 226, 239, .16);
+      border-radius: 50%;
+      box-shadow: 0 0 0 34px rgba(105,226,239,.025), 0 0 0 75px rgba(105,226,239,.018);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 22px;
+      height: 1px;
+      background: currentColor;
+      opacity: .8;
+    }
+
+    h1 {
+      max-width: 720px;
+      margin: 22px 0 16px;
+      font-size: clamp(43px, 8vw, 78px);
+      line-height: .99;
+      letter-spacing: -.075em;
+      font-weight: 820;
+    }
+
+    h1 span {
+      color: transparent;
+      background: linear-gradient(100deg, #f2f7ff 5%, #80e2eb 47%, #9db7ff 95%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .intro {
+      max-width: 650px;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(15px, 2vw, 17px);
+      line-height: 1.8;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 31px;
+    }
+
+    .button {
+      min-height: 49px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      padding: 0 19px;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 760;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+    }
+
+    .button:hover { transform: translateY(-3px); }
+    .button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+
+    .button-primary {
+      color: #07131c;
+      background: linear-gradient(110deg, #9af1ed, #71c8ed 58%, #9aaeff);
+      box-shadow: 0 9px 27px rgba(79, 192, 222, .19), inset 0 1px 0 rgba(255,255,255,.7);
+    }
+
+    .button-primary:hover { box-shadow: 0 13px 32px rgba(79, 192, 222, .28); }
+
+    .button-secondary {
+      color: #dbe8fb;
+      border-color: rgba(170, 195, 230, .2);
+      background: rgba(255,255,255,.045);
+    }
+
+    .button-secondary:hover { border-color: rgba(105,226,239,.5); background: rgba(105,226,239,.07); }
+
+    .arrow { font-size: 17px; line-height: 1; }
+
+    .notice {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      max-width: 790px;
+      margin: 22px 0 0;
+      color: #9baec8;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .notice strong { color: #d5e2f4; }
+    .notice-icon { color: var(--gold); font-size: 15px; line-height: 1.4; }
+
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 15px;
+      margin: 43px 2px 17px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: -.025em;
+    }
+
+    .section-heading p {
+      margin: 0;
+      color: #8495af;
+      font-size: 12px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 13px;
+    }
+
+    .feature {
+      min-height: 145px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 19px;
+      background: var(--panel);
+      box-shadow: 0 12px 30px rgba(0,0,0,.12);
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+
+    .feature:hover {
+      transform: translateY(-3px);
+      border-color: rgba(105,226,239,.28);
+      background: var(--panel-strong);
+    }
+
+    .feature-icon {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      border: 1px solid rgba(105,226,239,.17);
+      border-radius: 11px;
+      color: var(--cyan);
+      background: rgba(105,226,239,.07);
+      font-size: 15px;
+    }
+
+    .feature h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: -.01em; }
+    .feature p { margin: 0; color: #91a2bb; font-size: 12px; line-height: 1.65; }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 13px;
+    }
+
+    .step {
+      display: flex;
+      gap: 13px;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255,255,255,.025);
+    }
+
+    .step-number {
+      flex: 0 0 27px;
+      width: 27px;
+      height: 27px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      color: #09151e;
+      background: linear-gradient(135deg, #91e9ed, #8eafff);
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .step strong { display: block; margin: 1px 0 5px; font-size: 12px; }
+    .step span { display: block; color: #91a2bb; font-size: 11px; line-height: 1.6; }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      padding: 22px 0 25px;
+      border-top: 1px solid rgba(167,190,224,.1);
+      color: #73839d;
+      font-size: 11px;
+    }
+
+    footer strong { color: #b9c9de; font-weight: 700; }
+    footer a { color: #8eabc8; text-decoration: none; }
+    footer a:hover { color: var(--cyan); }
+
+    @media (max-width: 760px) {
+      main { padding: 27px 0 42px; }
+      .hero { border-radius: 23px; }
+      .feature-grid, .steps { grid-template-columns: repeat(2, 1fr); }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (max-width: 520px) {
+      .shell { width: min(100% - 28px, 1120px); }
+      header { padding: 18px 0; }
+      .private-label { padding: 8px 10px; font-size: 10px; }
+      .brand { font-size: 15px; }
+      .brand-mark { width: 35px; height: 35px; }
+      .hero { padding: 29px 22px; }
+      .feature-grid, .steps { grid-template-columns: 1fr; }
+      .feature { min-height: 0; }
+      .actions { flex-direction: column; }
+      .button { width: 100%; }
+      footer { flex-direction: column; align-items: flex-start; line-height: 1.6; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="./" aria-label="Power SK home">
+        <span class="brand-mark">SK</span>
+        <span>Power SK</span>
+      </a>
+      <span class="private-label">PRIVATE ACCESS PORTAL</span>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="eyebrow">Your computer, wherever you are</div>
+        <h1 id="hero-title"><span>Power</span> SK.</h1>
+        <p class="intro">
+          One secure doorway to your Windows workstation. Connect to your computer remotely
+          and use its desktop, files, documents, media and installed applications from a
+          trusted device.
+        </p>
+        <div class="actions">
+          <a class="button button-primary" href="https://remotedesktop.google.com/access" target="_blank" rel="noopener noreferrer">
+            Open Remote Desktop <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="button button-secondary" href="https://remotedesktop.google.com/access" target="_blank" rel="noopener noreferrer">
+            Set Up This Computer <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <p class="notice">
+          <span class="notice-icon" aria-hidden="true">◆</span>
+          <span><strong>Security note:</strong> Power SK is a launch portal. The live remote session is provided by
+          Chrome Remote Desktop, not by this public website. Set up the host on your own computer and protect it
+          with your Google account and a strong access PIN. Never publish or share your PIN.</span>
+        </p>
+      </section>
+
+      <div class="section-heading">
+        <h2>What you can do in a remote session</h2>
+        <p>Available through the connected computer's desktop</p>
+      </div>
+
+      <section class="feature-grid" aria-label="Remote desktop capabilities">
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">▣</div>
+          <h3>Screen &amp; Input</h3>
+          <p>View the desktop and interact with the computer using its keyboard and mouse.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">▤</div>
+          <h3>Files &amp; Documents</h3>
+          <p>Browse folders, open documents and manage files through the remote desktop.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">▷</div>
+          <h3>Photos &amp; Media</h3>
+          <p>Open images, play videos or music, and use the media applications on your PC.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">⌘</div>
+          <h3>Apps &amp; Tools</h3>
+          <p>Launch installed software and use normal Windows features remotely.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">$_</div>
+          <h3>Terminal &amp; Commands</h3>
+          <p>Use Command Prompt or PowerShell inside your remote desktop when needed.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">⌁</div>
+          <h3>Work From Another Device</h3>
+          <p>Connect from a supported computer or mobile device using the remote-access service.</p>
+        </article>
+      </section>
+
+      <div class="section-heading">
+        <h2>First-time setup</h2>
+        <p>Do this once on the computer you want to access</p>
+      </div>
+
+      <section class="steps" aria-label="Setup steps">
+        <div class="step">
+          <span class="step-number">01</span>
+          <div><strong>Enable remote access</strong><span>On your Windows laptop, open the setup page and follow Google's host installation steps.</span></div>
+        </div>
+        <div class="step">
+          <span class="step-number">02</span>
+          <div><strong>Choose a secure PIN</strong><span>Use a strong PIN and keep your Google account protected with two-step verification.</span></div>
+        </div>
+        <div class="step">
+          <span class="step-number">03</span>
+          <div><strong>Connect privately</strong><span>From your other device, open Remote Desktop, sign in to the same account and select your PC.</span></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>© 2026 <strong>Sanchar Koirala</strong>. Designed, built and owned by Sanchar Koirala.</span>
+      <a href="https://power-sk.pages.dev">Power SK <span aria-hidden="true">↗</span></a>
+    </footer>
+  </div>
+</body>
+</html>
